@@ -25,9 +25,9 @@
 
 <section id="overview">
   <div class="grid">
-    <div class="card"><h3>Best SoC model</h3><div class="kpi">CNN</div><p class="mut">MAE 0.021 · RMSE 0.028 · R² 0.990</p></div>
-    <div class="card"><h3>Best SoH model</h3><div class="kpi">DNN</div><p class="mut">RMSE 0.0275</p></div>
-    <div class="card"><h3>Datasets</h3><div class="kpi">3</div><p class="mut">NASA, Li-ion, LG 18650HG2</p></div>
+    <div class="card"><h3>Our SoC model (trained here)</h3><div class="kpi">DNN</div><p class="mut">MAE 0.035 · RMSE 0.056 · R² 0.965 on unseen drive cycles, LG 18650HG2 data</p></div>
+    <div class="card"><h3>Reference results</h3><div class="kpi">CNN · DNN</div><p class="mut">Best SoC (CNN) and best SoH (DNN) models reported by the original project, not trained here</p></div>
+    <div class="card"><h3>Dataset used for training</h3><div class="kpi">1</div><p class="mut">LG 18650HG2 (the original project also used NASA and Li-ion data)</p></div>
   </div>
   <div class="card">
     <h2>The problem</h2>
@@ -78,6 +78,7 @@
 <section id="soh" hidden>
   <div class="card">
     <h2>State of Health estimation (RMSE)</h2>
+    <p class="status wm">Reference results from the original project description. They were not trained or reproduced here: our LG 18650HG2 dataset has one cell and no ageing data, so SoH was not trained in this project.</p>
     <div id="sohbars"></div>
     <p class="mut">DNN performed best, plausibly because it handles non-sequential feature inputs and complex feature-to-SoH relationships well. XGBoost RMSE was not reported.</p>
   </div>
@@ -128,7 +129,14 @@ pics/       plots from training and evaluation</pre>
 cd AI-ML-Based-Battery-Management-System-for-EVs</pre>
   </div>
 </section>
-<footer>Mini project demo · results shown are from the project description.</footer>
+<section class="card" id="credits" style="margin-top:20px">
+  <h2>Credits and sources</h2>
+  <p><b>Dataset:</b> LG 18650HG2 Li-ion battery data, tests performed at McMaster University, Hamilton, Ontario, Canada by Dr. Phillip Kollmeyer (Mendeley Data). Used as required by the dataset's readme.</p>
+  <p><b>Original project:</b> AI-ML-Based-Battery-Management-System-for-EVs by ahmedcherif11 (<a href="https://github.com/ahmedcherif11/AI-ML-Based-Battery-Management-System-for-EVs" style="color:var(--acc2)">GitHub</a>). The problem statement, project structure and the reference results labelled on this site come from its description.</p>
+  <p><b>Our own work:</b> SoC computed from the amp-hour counter, DNN and gradient-boosting models trained and tested on unseen drive cycles, the browser-side model, and this website.</p>
+  <p class="mut">Limits: SoC only; trained on −20 to 40 °C; the thermal status and degradation curve in the simulator are simple rules, not machine learning.</p>
+</section>
+<footer>Mini project demo · see Credits for sources and which results are ours.</footer>
 </div>
 
 <script src="script.js"></script>
