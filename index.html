@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ML-based battery management system for EVs: SoC and SoH estimation with DNN, CNN, LSTM and XGBoost.">
+<title>AI/ML Battery Management System for EVs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="tag">Machine Learning · Electric Vehicles</span>
+  <h1>AI &amp; ML-Based Battery Management System</h1>
+  <p class="lead">Estimating State of Charge (SoC) and State of Health (SoH), predicting degradation, and keeping EV battery packs inside a safe thermal window using DNN, CNN, LSTM and XGBoost models.</p>
+</header>
+
+<nav role="tablist" id="tabs">
+  <button role="tab" aria-selected="true" data-t="overview">Overview</button>
+  <button role="tab" aria-selected="false" data-t="soc">SoC results</button>
+  <button role="tab" aria-selected="false" data-t="soh">SoH results</button>
+  <button role="tab" aria-selected="false" data-t="sim">BMS simulator</button>
+  <button role="tab" aria-selected="false" data-t="data">Data &amp; code</button>
+</nav>
+
+<section id="overview">
+  <div class="grid">
+    <div class="card"><h3>Best SoC model</h3><div class="kpi">CNN</div><p class="mut">MAE 0.021 · RMSE 0.028 · R² 0.990</p></div>
+    <div class="card"><h3>Best SoH model</h3><div class="kpi">DNN</div><p class="mut">RMSE 0.0275</p></div>
+    <div class="card"><h3>Datasets</h3><div class="kpi">3</div><p class="mut">NASA, Li-ion, LG 18650HG2</p></div>
+  </div>
+  <div class="card">
+    <h2>The problem</h2>
+    <p>Traditional SoC and SoH estimation (coulomb counting, lookup tables) drifts with temperature, ageing and noisy sensors. Poor estimates lead to over-conservative usage, faster degradation and safety risks.</p>
+    <p class="mut">Challenges: accurate SoC/SoH estimation · degradation prediction · thermal management.</p>
+  </div>
+  <div class="card">
+    <h2>Pipeline</h2>
+    <div class="pipe"><span>Voltage / current / temperature</span>→<span>Preprocessing &amp; features</span>→<span>DNN · CNN · LSTM · XGBoost</span>→<span>SoC &amp; SoH</span>→<span>Degradation &amp; thermal decisions</span></div>
+  </div>
+  <div class="card">
+    <h2>Models used</h2>
+    <div class="scroll"><table>
+      <tr><th>Model</th><th>Why it's used</th></tr>
+      <tr><td>CNN</td><td>Finds local patterns in time-series sensor windows</td></tr>
+      <tr><td>LSTM</td><td>Captures long-term dependencies across a cycle</td></tr>
+      <tr><td>DNN</td><td>Flexible non-linear mapping from features to SoC/SoH</td></tr>
+      <tr><td>XGBoost</td><td>Gradient boosting, strong on tabular regression</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="soc" hidden>
+  <div class="card">
+    <h2>Our trained model: LG 18650HG2 cell</h2>
+    <p class="mut">Trained by us on real measurements (McMaster University, six temperatures from −20 to 40 °C). Tested on drive cycles the model never saw during training (LA92, US06, Mixed 7, Mixed 8).</p>
+    <div class="scroll"><table>
+      <tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>
+      <tr><td>DNN (64-32 neurons)</td><td>0.0354</td><td>0.0556</td><td>0.965</td></tr>
+      <tr><td>Gradient boosting (HistGB)</td><td>0.0341</td><td>0.0539</td><td>0.967</td></tr>
+    </table></div>
+    <p class="mut" style="margin-top:10px">An MAE of 0.035 means the SoC estimate is off by about 3.5 percentage points on average. Inputs are only instantaneous voltage, current and temperature; adding averaged recent readings or a sequence model such as an LSTM would likely improve accuracy.</p>
+    <img src="pics/soc_pred_vs_actual.png" alt="Predicted versus actual SoC for the DNN" style="width:100%;border-radius:10px;margin-top:8px">
+    <p class="mut">The DNN above is the model running in the BMS simulator tab.</p>
+  </div>
+  <div class="card">
+    <h2>Reference results (original project description)</h2>
+    <h3>State of Charge estimation</h3>
+    <p class="mut">Pick a metric. Lower is better for errors; higher is better for R². A dash means the value was not reported.</p>
+    <div class="seg" id="socseg"></div>
+    <div id="socbars"></div>
+  </div>
+  <div class="card scroll">
+    <table id="soctable"></table>
+  </div>
+</section>
+
+<section id="soh" hidden>
+  <div class="card">
+    <h2>State of Health estimation (RMSE)</h2>
+    <div id="sohbars"></div>
+    <p class="mut">DNN performed best, plausibly because it handles non-sequential feature inputs and complex feature-to-SoH relationships well. XGBoost RMSE was not reported.</p>
+  </div>
+</section>
+
+<section id="sim" hidden>
+  <div class="card">
+    <h2>Interactive BMS demo</h2>
+    <p class="mut">A simplified, rule-based illustration of what a BMS outputs. It does not run the trained models; it uses a typical Li-ion open-circuit-voltage curve and a simple ageing rule so you can see how inputs affect SoC, SoH and thermal state.</p>
+    <div class="grid">
+      <div>
+        <label>Terminal voltage <b id="vv"></b></label><input type="range" id="v" min="3.0" max="4.2" step="0.01" value="3.8">
+        <label>Current (+ discharge) <b id="ii"></b></label><input type="range" id="i" min="-3" max="10" step="0.1" value="2">
+        <label>Temperature <b id="tt"></b></label><input type="range" id="t" min="-10" max="65" step="1" value="30">
+        <label>Charge cycles <b id="cc"></b></label><input type="range" id="c" min="0" max="1500" step="10" value="300">
+      </div>
+      <div>
+        <h3>Estimated SoC <span id="socv"></span></h3><div class="gauge"><div id="socg"></div></div>
+        <h3>Estimated SoH <span id="sohv"></span></h3><div class="gauge"><div id="sohg"></div></div>
+        <h3>Heat generation <span id="heat"></span></h3>
+        <div class="status" id="status"></div>
+        <p class="mut" id="modelnote" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Predicted degradation</h2>
+    <p class="mut">SoH versus cycles at the chosen temperature (dot = current cycle count; dashed line = 80% end-of-life).</p>
+    <svg viewBox="0 0 600 240" id="chart" role="img" aria-label="SoH degradation curve"></svg>
+  </div>
+</section>
+
+<section id="data" hidden>
+  <div class="card">
+    <h2>Datasets</h2>
+    <p><b>NASA Battery Data Set</b>: cycle and ageing data for SoC and SoH estimation.</p>
+    <p><b>Dataset_Li-ion</b>: Li-ion data for training and testing.</p>
+    <p><b>LG 18650HG2</b>: charge/discharge cycles with current, voltage and temperature.</p>
+  </div>
+  <div class="card">
+    <h2>Repository structure</h2>
+    <pre>datasets/   battery datasets
+soc/        SoC models and scripts (CNN, LSTM, DNN, XGBoost)
+soh/        SoH models and scripts
+pics/       plots from training and evaluation</pre>
+    <h3>Get the code</h3>
+    <pre>git clone https://github.com/ahmedcherif11/AI-ML-Based-Battery-Management-System-for-EVs.git
+cd AI-ML-Based-Battery-Management-System-for-EVs</pre>
+  </div>
+</section>
+<footer>Mini project demo · results shown are from the project description.</footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
