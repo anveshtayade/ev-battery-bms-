@@ -1,0 +1,122 @@
+{
+ "train B0005 -> test B0018 | cycle number only | Ridge (linear baseline)": {
+  "MAE": 0.044642448622968525,
+  "RMSE": 0.04903252875721465,
+  "R2": 0.6525081488786234
+ },
+ "train B0005 -> test B0018 | cycle number only | DNN (ReLU)": {
+  "MAE": 0.04221315531766288,
+  "RMSE": 0.04712212524158156,
+  "R2": 0.6790585727740129
+ },
+ "train B0005 -> test B0018 | cycle number only | DNN (tanh, L2)": {
+  "MAE": 0.04546421520613978,
+  "RMSE": 0.05074379774027208,
+  "R2": 0.6278294743570196
+ },
+ "train B0005 -> test B0018 | cycle number only | Gradient boosting": {
+  "MAE": 0.0433039590049778,
+  "RMSE": 0.05034224781885707,
+  "R2": 0.6336963487987546
+ },
+ "train B0005 -> test B0018 | discharge-curve features | Ridge (linear baseline)": {
+  "MAE": 0.011058501550910132,
+  "RMSE": 0.013717606511590342,
+  "R2": 0.9728022659249039
+ },
+ "train B0005 -> test B0018 | discharge-curve features | DNN (ReLU)": {
+  "MAE": 0.02388243044421641,
+  "RMSE": 0.026069751674717905,
+  "R2": 0.9017687139560085
+ },
+ "train B0005 -> test B0018 | discharge-curve features | DNN (tanh, L2)": {
+  "MAE": 0.08193261793875087,
+  "RMSE": 0.08859901542888902,
+  "R2": -0.13457662719878427
+ },
+ "train B0005 -> test B0018 | discharge-curve features | Gradient boosting": {
+  "MAE": 0.00916149606064837,
+  "RMSE": 0.01112722520914972,
+  "R2": 0.9821042544051967
+ },
+ "train B0005 -> test B0018 | relative discharge-curve features | Ridge (linear baseline)": {
+  "MAE": 0.020844428136945616,
+  "RMSE": 0.022956319859822414,
+  "R2": 0.9238305927717473
+ },
+ "train B0005 -> test B0018 | relative discharge-curve features | DNN (ReLU)": {
+  "MAE": 0.02965286675675366,
+  "RMSE": 0.03646196726606557,
+  "R2": 0.8078429889203633
+ },
+ "train B0005 -> test B0018 | relative discharge-curve features | DNN (tanh, L2)": {
+  "MAE": 0.0999165968208432,
+  "RMSE": 0.10860961590028365,
+  "R2": -0.7049537277332487
+ },
+ "train B0005 -> test B0018 | relative discharge-curve features | Gradient boosting": {
+  "MAE": 0.01818566440650176,
+  "RMSE": 0.021234443347305725,
+  "R2": 0.9348284871732327
+ },
+ "train B0018 -> test B0005 | cycle number only | Ridge (linear baseline)": {
+  "MAE": 0.04511281442685987,
+  "RMSE": 0.047862047305104495,
+  "R2": 0.7809379087755797
+ },
+ "train B0018 -> test B0005 | cycle number only | DNN (ReLU)": {
+  "MAE": 0.03645646821362212,
+  "RMSE": 0.042853102977373124,
+  "R2": 0.8243900032369301
+ },
+ "train B0018 -> test B0005 | cycle number only | DNN (tanh, L2)": {
+  "MAE": 0.036637823838619986,
+  "RMSE": 0.041861180227444186,
+  "R2": 0.8324256192839679
+ },
+ "train B0018 -> test B0005 | cycle number only | Gradient boosting": {
+  "MAE": 0.03757677659010607,
+  "RMSE": 0.04512170136000119,
+  "R2": 0.8053046319288464
+ },
+ "train B0018 -> test B0005 | discharge-curve features | Ridge (linear baseline)": {
+  "MAE": 0.014699515872445456,
+  "RMSE": 0.016874898371174868,
+  "R2": 0.9727687850775901
+ },
+ "train B0018 -> test B0005 | discharge-curve features | DNN (ReLU)": {
+  "MAE": 0.0645547009223568,
+  "RMSE": 0.07396338446694405,
+  "R2": 0.4768596275299011
+ },
+ "train B0018 -> test B0005 | discharge-curve features | DNN (tanh, L2)": {
+  "MAE": 0.048135154939901954,
+  "RMSE": 0.06015055734368917,
+  "R2": 0.6540096409295348
+ },
+ "train B0018 -> test B0005 | discharge-curve features | Gradient boosting": {
+  "MAE": 0.010719969033641641,
+  "RMSE": 0.014343326578356913,
+  "R2": 0.9803263718048161
+ },
+ "train B0018 -> test B0005 | relative discharge-curve features | Ridge (linear baseline)": {
+  "MAE": 0.008484747200900877,
+  "RMSE": 0.009457923449772887,
+  "R2": 0.9914458615495427
+ },
+ "train B0018 -> test B0005 | relative discharge-curve features | DNN (ReLU)": {
+  "MAE": 0.05425719643786736,
+  "RMSE": 0.0605020870548228,
+  "R2": 0.6499537752091873
+ },
+ "train B0018 -> test B0005 | relative discharge-curve features | DNN (tanh, L2)": {
+  "MAE": 0.05023242064536415,
+  "RMSE": 0.05520918087347973,
+  "R2": 0.7085209850227959
+ },
+ "train B0018 -> test B0005 | relative discharge-curve features | Gradient boosting": {
+  "MAE": 0.020100184653732117,
+  "RMSE": 0.023206912481396873,
+  "R2": 0.9484985549593441
+ }
+}

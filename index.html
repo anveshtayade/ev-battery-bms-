@@ -26,8 +26,8 @@
 <section id="overview">
   <div class="grid">
     <div class="card"><h3>Our SoC model (trained here)</h3><div class="kpi">DNN</div><p class="mut">MAE 0.035 · RMSE 0.056 · R² 0.965 on unseen drive cycles, LG 18650HG2 data</p></div>
-    <div class="card"><h3>Reference results</h3><div class="kpi">CNN · DNN</div><p class="mut">Best SoC (CNN) and best SoH (DNN) models reported by the original project, not trained here</p></div>
-    <div class="card"><h3>Dataset used for training</h3><div class="kpi">1</div><p class="mut">LG 18650HG2 (the original project also used NASA and Li-ion data)</p></div>
+    <div class="card"><h3>Our SoH model (trained here)</h3><div class="kpi">Grad. boosting</div><p class="mut">Error about 0.01 SoH on a cell it never saw (NASA B0005 and B0018). CNN/LSTM figures elsewhere are reference results.</p></div>
+    <div class="card"><h3>Datasets used for training</h3><div class="kpi">2</div><p class="mut">LG 18650HG2 for SoC, NASA B0005 and B0018 for SoH</p></div>
   </div>
   <div class="card">
     <h2>The problem</h2>
@@ -59,9 +59,22 @@
       <tr><td>DNN (64-32 neurons)</td><td>0.0354</td><td>0.0556</td><td>0.965</td></tr>
       <tr><td>Gradient boosting (HistGB)</td><td>0.0341</td><td>0.0539</td><td>0.967</td></tr>
     </table></div>
-    <p class="mut" style="margin-top:10px">An MAE of 0.035 means the SoC estimate is off by about 3.5 percentage points on average. Inputs are only instantaneous voltage, current and temperature; adding averaged recent readings or a sequence model such as an LSTM would likely improve accuracy.</p>
+    <p class="mut" style="margin-top:10px">An MAE of 0.035 means the SoC estimate is off by about 3.5 percentage points on average. This model uses only instantaneous voltage, current and temperature. The feature study below shows that adding averaged recent readings cuts the error by about 60%.</p>
     <img src="pics/soc_pred_vs_actual.png" alt="Predicted versus actual SoC for the DNN" style="width:100%;border-radius:10px;margin-top:8px">
     <p class="mut">The DNN above is the model running in the BMS simulator tab.</p>
+  </div>
+  <div class="card">
+    <h2>Feature study: averaged voltage and current</h2>
+    <p class="mut">We added trailing averages of voltage and current over the last 30 s and 60 s (past readings only, so a real BMS can compute them) and retrained on the same data and the same unseen test cycles.</p>
+    <div class="scroll"><table>
+      <tr><th>Features</th><th>DNN MAE</th><th>DNN RMSE</th><th>DNN R²</th><th>Grad. boosting RMSE</th></tr>
+      <tr><td>Baseline (V, I, T)</td><td>0.0361</td><td>0.0562</td><td>0.964</td><td>0.0539</td></tr>
+      <tr><td>+ 30 s averages</td><td>0.0203</td><td>0.0309</td><td>0.989</td><td>0.0310</td></tr>
+      <tr><td>+ 60 s averages</td><td>0.0171</td><td>0.0261</td><td>0.992</td><td>0.0284</td></tr>
+      <tr><td><b>+ 30 s and 60 s</b></td><td><b>0.0148</b></td><td><b>0.0226</b></td><td><b>0.994</b></td><td>0.0262</td></tr>
+    </table></div>
+    <p class="mut" style="margin-top:10px">The best DNN's MAE fell from 0.036 to 0.015 (about 59% lower) and its RMSE fell by about 60%. A single voltage reading is noisy and shifts with load; an average removes that noise and gives the model recent history. Gradient boosting improved as well. This study trained for slightly fewer rounds than the model above, so its baseline differs a little. The simulator on this site still uses the simpler 3-input model.</p>
+    <img src="pics/feature_study.png" alt="RMSE for each feature set and model" style="width:100%;max-width:640px;border-radius:10px;margin-top:8px">
   </div>
   <div class="card">
     <h2>Reference results (original project description)</h2>
@@ -77,10 +90,23 @@
 
 <section id="soh" hidden>
   <div class="card">
-    <h2>State of Health estimation (RMSE)</h2>
-    <p class="status wm">Reference results from the original project description. They were not trained or reproduced here: our LG 18650HG2 dataset has one cell and no ageing data, so SoH was not trained in this project.</p>
+    <h2>Our trained SoH model: NASA ageing data</h2>
+    <p class="mut">Trained by us on NASA cells B0005 (168 discharge cycles) and B0018 (132 cycles). SoH = a cycle's discharge capacity ÷ the cell's first-cycle capacity. Features come from each discharge curve (discharge time, time to reach set voltages, mean voltage, temperature), not from the capacity value. Each model is trained on one cell and tested on the other, which it has never seen.</p>
+    <div class="scroll"><table>
+      <tr><th>Model</th><th>Train B0005 → test B0018<br>MAE · R²</th><th>Train B0018 → test B0005<br>MAE · R²</th></tr>
+      <tr><td>Gradient boosting</td><td>0.0092 · 0.982</td><td>0.0107 · 0.980</td></tr>
+      <tr><td>Ridge (linear)</td><td>0.0111 · 0.973</td><td>0.0147 · 0.973</td></tr>
+      <tr><td>DNN (16-8 neurons)</td><td>0.0239 · 0.902</td><td>0.0646 · 0.477</td></tr>
+      <tr><td>Baseline: cycle number only (best of 3 models)</td><td>0.0422 · 0.679</td><td>0.0365 · 0.824</td></tr>
+    </table></div>
+    <p class="mut" style="margin-top:10px">MAE 0.01 means SoH is off by about 1 percentage point. With only 130–170 training cycles per cell, simple models beat the DNN, and the DNN was unstable in one direction. Two cells is a small test, so these numbers are less certain than the SoC results.</p>
+    <img src="pics/soh_pred.png" alt="Predicted versus actual SoH on the unseen cell" style="width:100%;border-radius:10px;margin-top:8px">
+  </div>
+  <div class="card">
+    <h2>Reference results (original project description, RMSE)</h2>
+    <p class="status wm">These are the original project's numbers. They were not trained or reproduced here.</p>
     <div id="sohbars"></div>
-    <p class="mut">DNN performed best, plausibly because it handles non-sequential feature inputs and complex feature-to-SoH relationships well. XGBoost RMSE was not reported.</p>
+    <p class="mut">The original project reported DNN as best. XGBoost RMSE was not reported.</p>
   </div>
 </section>
 
@@ -133,8 +159,9 @@ cd AI-ML-Based-Battery-Management-System-for-EVs</pre>
   <h2>Credits and sources</h2>
   <p><b>Dataset:</b> LG 18650HG2 Li-ion battery data, tests performed at McMaster University, Hamilton, Ontario, Canada by Dr. Phillip Kollmeyer (Mendeley Data). Used as required by the dataset's readme.</p>
   <p><b>Original project:</b> AI-ML-Based-Battery-Management-System-for-EVs by ahmedcherif11 (<a href="https://github.com/ahmedcherif11/AI-ML-Based-Battery-Management-System-for-EVs" style="color:var(--acc2)">GitHub</a>). The problem statement, project structure and the reference results labelled on this site come from its description.</p>
-  <p><b>Our own work:</b> SoC computed from the amp-hour counter, DNN and gradient-boosting models trained and tested on unseen drive cycles, the browser-side model, and this website.</p>
-  <p class="mut">Limits: SoC only; trained on −20 to 40 °C; the thermal status and degradation curve in the simulator are simple rules, not machine learning.</p>
+  <p><b>Second dataset:</b> NASA Li-ion battery ageing data (cells B0005 and B0018): B. Saha and K. Goebel (2007), "Battery Data Set", NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA. Used for the SoH models.</p>
+  <p><b>Our own work:</b> SoC computed from the amp-hour counter, SoC models tested on unseen drive cycles, a study of averaged voltage and current features, SoH models tested on an unseen cell, the browser-side SoC model, and this website.</p>
+  <p class="mut">Limits: SoC model covers −20 to 40 °C; SoH was tested on only two cells; LSTM and CNN were not trained here; the thermal status and degradation curve in the simulator are simple rules, not machine learning.</p>
 </section>
 <footer>Mini project demo · see Credits for sources and which results are ours.</footer>
 </div>

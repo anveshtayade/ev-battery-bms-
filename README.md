@@ -18,3 +18,10 @@ Your site: https://YOUR-USERNAME.github.io/REPO-NAME/
 
 **Netlify:** drag this folder onto https://app.netlify.com/drop
 **Vercel:** `npx vercel` in this folder.
+
+## SoH study (NASA data)
+`python soh_study.py path/to/folder_with_B0005.mat_and_B0018.mat` trains SoH models cell-to-cell and writes `results_soh.json` and `pics/soh_pred.png`.
+Dataset: B. Saha and K. Goebel (2007), Battery Data Set, NASA Prognostics Data Repository, NASA Ames Research Center.
+
+## Feature study
+`python feature_study.py path/to/LG_dataset_folder` compares SoC models with and without averaged voltage/current features.
